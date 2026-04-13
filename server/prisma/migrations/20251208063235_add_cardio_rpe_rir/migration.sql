@@ -1,0 +1,14 @@
+-- CreateTable
+CREATE TABLE "CardioLog" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "type" TEXT NOT NULL,
+    "timeMinutes" REAL NOT NULL,
+    "calories" REAL,
+    "heartRate" INTEGER,
+    "vo2" REAL,
+    "rpe" REAL NOT NULL DEFAULT 0,
+    "rir" INTEGER NOT NULL DEFAULT 0,
+    "date" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "userId" INTEGER NOT NULL,
+    CONSTRAINT "CardioLog_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);

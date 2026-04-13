@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id               Int              @id @default(autoincrement())
+  email            String           @unique
+  password         String
+  name             String
+  role             String           @default("PATIENT")
+  birthDate        DateTime?
+  clinicalData     ClinicalData?
+  routines         Routine[]
+  measurements     Measurement[]
+  clinicalRecords  ClinicalRecord[]
+  cardioLogs       CardioLog[]
+  appointments     Appointment[]
+  habits           Habit[]
+  sentMessages     Message[]        @relation("SentMessages")
+  receivedMessages Message[]        @relation("ReceivedMessages")
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model ClinicalData {
+  id        Int     @id @default(autoincrement())
+  weight    Float
+  height    Float
+  injuries  String?
+  goals     String?
+  userId    Int     @unique
+  user      User    @relation(fields: [userId], references: [id])
+}
+
+model ClinicalRecord {
+  id                         Int      @id @default(autoincrement())
+  weight                     Float
+  height                     Float
+  injuries                   String?
+  goals                      String?
+  consideracionesImportantes String?
+  fechaFicha                 DateTime
+  userId                     Int
+  user                       User     @relation(fields: [userId], references: [id])
+  createdAt                  DateTime @default(now())
+}
+
+model Routine {
+  id          Int        @id @default(autoincrement())
+  title       String?
+  startDate   DateTime
+  endDate     DateTime
+  restMinutes Int?
+  userId      Int
+  user        User       @relation(fields: [userId], references: [id])
+  exercises   Exercise[]
+  createdAt   DateTime   @default(now())
+}
+
+model Exercise {
+  id        Int           @id @default(autoincrement())
+  day       String
+  dayTitle  String?
+  name      String
+  reps      String
+  sets      Int?
+  mediaUrl  String?
+  videoUrl  String?
+  tips      String?
+  routineId Int
+  routine   Routine       @relation(fields: [routineId], references: [id])
+  logs      ExerciseLog[]
+}
+
+model ExerciseLog {
+  id         Int      @id @default(autoincrement())
+  weight     Float
+  reps       Int
+  date       DateTime @default(now())
+  rpe        Float    @default(0)
+  rir        Int      @default(0)
+  exerciseId Int
+  exercise   Exercise @relation(fields: [exerciseId], references: [id])
+}
+
+model CardioLog {
+  id          Int      @id @default(autoincrement())
+  type        String
+  timeMinutes Float
+  calories    Float?
+  heartRate   Int?
+  vo2         Float?
+  rpe         Float    @default(0)
+  rir         Int      @default(0)
+  date        DateTime @default(now())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Appointment {
+  id        Int      @id @default(autoincrement())
+  title     String
+  date      DateTime
+  notes     String?
+  status    String   @default("PENDING")
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Measurement {
+  id      Int      @id @default(autoincrement())
+  date    DateTime @default(now())
+  weight  Float
+  bodyFat Float
+  userId  Int
+  user    User     @relation(fields: [userId], references: [id])
+}
+
+// ──────────────────────────────────────────────
+// Fase 4 – Motor de Adherencia: Habit + HabitLog
+// ──────────────────────────────────────────────
+
+/// Hábito diario asignado por el admin al paciente (ej: "Beber 2L de agua")
+model Habit {
+  id          Int        @id @default(autoincrement())
+  title       String
+  description String?
+  icon        String?    // emoji o nombre de ícono (ej: "💧", "🚶", "😴")
+  targetDays  Int        @default(7)  // días por semana esperados
+  isActive    Boolean    @default(true)
+  userId      Int
+  user        User       @relation(fields: [userId], references: [id])
+  logs        HabitLog[]
+  createdAt   DateTime   @default(now())
+}
+
+/// Registro diario de cumplimiento de un hábito
+model HabitLog {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @default(now())
+  note      String?
+  habitId   Int
+  habit     Habit    @relation(fields: [habitId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Message {
+  id         Int      @id @default(autoincrement())
+  content    String
+  senderId   Int
+  receiverId Int
+  sender     User     @relation("SentMessages", fields: [senderId], references: [id])
+  receiver   User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  createdAt  DateTime @default(now())
+}
